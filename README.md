@@ -1,5 +1,20 @@
 # y-partyserver: `params` function not re-evaluated on reconnect
 
+Issue: https://github.com/cloudflare/partykit/issues/367
+
+When `params` is passed as a function to `YProvider`, it is only evaluated on the initial connection. When the WebSocket disconnects and reconnects, the params function is not called again, and the original resolved URL is reused.
+
+This means dynamic params (e.g. refreshing auth tokens) go stale after the first connection.
+
+```ts
+const provider = new YProvider("localhost:1999", "my-room", doc, {
+  params: async () => ({
+    token: await getFreshToken() // only called once, never on reconnect
+  })
+});
+```
+
+
 Minimal reproduction showing that `YPartyServerProvider` from [`y-partyserver`](https://github.com/cloudflare/partykit/tree/main/packages/y-partyserver) does not re-evaluate the `params` function when reconnecting after a WebSocket close. This means dynamic auth tokens go stale after the first disconnect.
 
 `partysocket`'s `PartySocket` handles this correctly — it re-evaluates the `query` function on every reconnect.
