@@ -15,8 +15,6 @@ const provider = new YProvider("localhost:1999", "my-room", doc, {
 ```
 
 
-Minimal reproduction showing that `YPartyServerProvider` from [`y-partyserver`](https://github.com/cloudflare/partykit/tree/main/packages/y-partyserver) does not re-evaluate the `params` function when reconnecting after a WebSocket close. This means dynamic auth tokens go stale after the first disconnect.
-
 `partysocket`'s `PartySocket` handles this correctly — it re-evaluates the `query` function on every reconnect.
 
 ## Run
